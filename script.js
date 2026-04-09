@@ -1,54 +1,50 @@
+const itemInput = document.querySelector('input[type="text"]');
+const priceInput = document.querySelector('input[type="number"]');
+const addBtn = document.getElementById('addBtn');
+const clearBtn = document.getElementById('clearBtn');
+const shoppingListDiv = document.getElementById('shoppingList');
+
 let shoppingList = [];
 
-const renderList = () => {
-  const listDiv = document.getElementById("list");
-  listDiv.innerHTML = "";
+addBtn.addEventListener('click', () => {
+  const itemName = itemInput.value.trim();
+  const itemPrice = priceInput.value.trim();
 
+  if(itemName && itemPrice){
+    shoppingList.push({ name: itemName, price: itemPrice, purchased: false });
+    renderList();
+    itemInput.value = '';
+    priceInput.value = '';
+  }
+});
+
+function renderList() {
+  shoppingListDiv.innerHTML = '';
   shoppingList.forEach((item, index) => {
-    const div = document.createElement("div");
-    div.className = "item";
+    const card = document.createElement('div');
+    card.className = 'item-card';
 
-    const name = document.createElement("p");
-    name.textContent = item.name;
-    if (item.purchased) name.classList.add("purchased");
+    card.innerHTML = `
+      <p class="${item.purchased ? 'purchased' : ''}">${item.name}</p>
+      <p class="${item.purchased ? 'purchased' : ''}" style="color:green">Ksh ${item.price}</p>
+      <label>
+        <input type="checkbox" ${item.purchased ? 'checked' : ''}>
+        Mark as purchased
+      </label>
+    `;
 
-    const price = document.createElement("p");
-    price.textContent = `Ksh. ${item.price}`;
-    if (item.purchased) price.classList.add("purchased");
-
-    const checkbox = document.createElement("input");
-    checkbox.type = "checkbox";
-    checkbox.checked = item.purchased;
-    checkbox.addEventListener("change", () => {
+    const checkbox = card.querySelector('input[type="checkbox"]');
+    checkbox.addEventListener('change', () => {
       shoppingList[index].purchased = checkbox.checked;
       renderList();
     });
 
-    const label = document.createElement("label");
-    label.textContent = " Mark as purchased";
-    label.prepend(checkbox);
-
-    div.appendChild(name);
-    div.appendChild(price);
-    div.appendChild(label);
-
-    listDiv.appendChild(div);
+    shoppingListDiv.appendChild(card);
   });
-};
+}
 
-document.getElementById("addBtn").addEventListener("click", () => {
-  const name = document.getElementById("itemName").value;
-  const price = document.getElementById("itemPrice").value;
-
-  if (name && price) {
-    shoppingList.push({ name, price, purchased: false });
-    document.getElementById("itemName").value = "";
-    document.getElementById("itemPrice").value = "";
-    renderList();
-  }
-});
-
-document.getElementById("clearBtn").addEventListener("click", () => {
+clearBtn.addEventListener('click', () => {
   shoppingList = [];
   renderList();
 });
+
